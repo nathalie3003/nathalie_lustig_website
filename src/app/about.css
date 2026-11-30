@@ -1,170 +1,195 @@
 /* ============================================================
-   ABOUT PAGE: bio, Right now grid, life carousel, contact card.
-   Fresh .about-page-* / .life-* names so nothing here collides with
+   ABOUT PAGE: the "analyst profile" layout.
+   Headline across the top, then a sticky side column (fading life photo,
+   credentials, contact buttons) beside the bio, Interests and Off the desk.
+   Fresh .about-* / .life-* / .offdesk-* names so nothing here collides with
    rules elsewhere in globals.css.
    ============================================================ */
 
 @layer components {
   .about-page {
     max-width: var(--maxw); margin: 0 auto;
-    padding: 72px var(--pad) 96px;
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
-    gap: 80px; align-items: start;
+    padding: 72px var(--pad) 112px;
   }
 
   .about-eyebrow {
     display: block;
     font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
     color: var(--accent);
   }
   .about-heading {
     font-family: var(--font-serif), Georgia, serif;
-    font-size: clamp(34px, 5vw, 50px); line-height: 1.06; font-weight: 600;
-    letter-spacing: -0.032em; margin: 16px 0 0; max-width: 22ch;
+    /* Sized to the column so even the longest typed ending stays on two lines
+       on desktop. Measured: at this ratio every ending fits two lines. */
+    font-size: clamp(34px, 5vw, 56px); line-height: 0.98; font-weight: 600;
+    letter-spacing: -0.034em; margin: 18px 0 56px; max-width: none;
+    /* Room for two lines, so the page below doesn't jump as it types. */
+    min-height: 1.96em;
   }
-  .about-bio-text p {
-    font-family: var(--font-serif), Georgia, serif;
-    font-size: 20px; line-height: 1.75; color: var(--ink-72);
-    margin: 28px 0 0; max-width: 60ch; text-wrap: pretty;
-  }
+  /* The homepage greys the lead; here it is the headline, so keep it ink and
+     let only the typed ending take the accent. */
+  /* Lead on line one, ending always on line two, so "and" closes the first
+     line and the typing happens on the line below it. */
+  .about-heading .typed-lead { color: var(--ink); display: block; }
+  .about-heading .typed-word { font-weight: 600; }
+  .about-heading .typed-caret { width: 3px; height: 0.82em; vertical-align: -0.06em; margin-left: 4px; }
 
-  /* ── RIGHT NOW GRID ─────────────────────────────────────── */
-  .about-now {
-    margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--rule);
-  }
-  .about-now-label {
-    display: block;
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--ink-60);
-  }
-  .about-now-grid {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    /* Row gap was tighter than the column gap, which made two columns read as
-       one list. Equal gaps let it read as a grid. */
-    gap: 14px; margin-top: 12px;
-  }
-  /* An odd number of cards would strand the last one beside dead space, so it
-     takes the full width instead. Reads as a closing line rather than a gap. */
-  .about-now-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .about-now-card {
-    display: block; padding: 14px 16px;
-    border: 1px solid var(--tint); border-radius: var(--radius-sm); background: #FFFFFF;
-    color: var(--ink); text-decoration: none;
-    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
-  }
-  .about-now-card:hover {
-    transform: translateY(-2px); border-color: var(--rule-strong);
-    box-shadow: 0 8px 20px rgba(25, 19, 22, 0.08);
-  }
-  .about-now-card-label {
-    display: block;
-    font-family: var(--font-sans), system-ui, sans-serif;
-    font-size: 12px; color: var(--ink-60);
-  }
-  .about-now-card-value {
-    display: block;
-    font-family: var(--font-serif), Georgia, serif;
-    font-size: 17px; line-height: 1.45; margin-top: 3px; text-wrap: pretty;
-  }
-  .about-now-hint {
-    display: block;
-    font-family: var(--font-sans), system-ui, sans-serif;
-    font-size: 12.5px; font-style: italic; color: var(--ink-60); margin-top: 6px;
-  }
-  .about-now-card:hover .about-now-hint { color: var(--accent); }
-
-  @media (prefers-reduced-motion: reduce) {
-    .about-now-card, .about-now-card:hover { transform: none; transition: none; }
+  .about-split {
+    display: grid; grid-template-columns: 340px minmax(0, 1fr);
+    gap: 72px; align-items: start;
   }
 
   /* ── SIDE COLUMN ────────────────────────────────────────── */
-  .about-side { position: sticky; top: 110px; }
+  .about-side { display: flex; flex-direction: column; gap: 20px; }
+  /* Photo, facts and buttons together run to about 800px. Only pin the column
+     when the whole of it fits, or the buttons would sit below the fold until
+     the end of the page. */
+  @media (min-width: 941px) and (min-height: 900px) {
+    .about-side { position: sticky; top: calc(var(--nav-h) + 24px); }
+  }
 
-  /* ── LIFE CAROUSEL ──────────────────────────────────────── */
+  .life { margin: 0; }
   .life-frame {
     position: relative; width: 100%; aspect-ratio: 4 / 5;
-    overflow: hidden; border-radius: var(--radius-hair); background: var(--tint);
+    overflow: hidden; border-radius: var(--radius); background: var(--tint);
   }
-  .life-img {
-    object-fit: cover; filter: saturate(0.95);
-    transition: opacity 520ms ease;
+  .life-img { object-fit: cover; opacity: 0; transition: opacity 900ms ease; }
+  .life-img.is-on { opacity: 1; }
+  /* The caption sits under the photo and only appears on hover, so the column
+     reads as a picture first. Space is reserved so nothing below jumps. */
+  .life-caption {
+    margin: 12px 0 0; min-height: 42px;
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-size: 13.5px; line-height: 1.5; color: var(--ink-72);
+    opacity: 0; transform: translateY(4px);
+    transition: opacity 240ms ease, transform 240ms ease;
+    text-wrap: pretty;
+  }
+  .life:hover .life-caption { opacity: 1; transform: none; }
+  /* No hover on touch screens: show it. */
+  @media (hover: none) {
+    .life-caption { opacity: 1; transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .life-img { transition: none; }
+    .life-img, .life-caption { transition: none; }
   }
 
-  .life-bar {
-    display: flex; align-items: flex-start; justify-content: space-between;
-    gap: 14px; margin-top: 14px;
+  .about-facts {
+    margin: 0; display: flex; flex-direction: column;
+    font-family: var(--font-sans), system-ui, sans-serif; font-size: 14.5px;
   }
-  .life-text { min-width: 0; }
-  .life-count {
-    display: block;
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--ink-60);
+  .about-fact {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 12px 0; border-top: 1px solid var(--rule);
   }
-  .life-caption {
-    font-family: var(--font-serif), Georgia, serif;
-    font-size: 16.5px; line-height: 1.45; color: var(--ink-72);
-    margin: 5px 0 0; text-wrap: pretty;
+  .about-fact:last-child { border-bottom: 1px solid var(--rule); }
+  .about-fact dt { color: var(--ink-60); }
+  .about-fact dd {
+    margin: 0; font-weight: 500; text-align: right;
+    display: flex; flex-direction: column;
   }
-  .life-nav { display: flex; gap: 6px; flex: none; padding-top: 2px; }
-  .life-btn {
-    width: 30px; height: 30px; border-radius: 50%;
-    border: 1px solid var(--ink-20); background: #FFFFFF; color: var(--ink);
-    font-size: 13px; line-height: 1; cursor: pointer;
-    transition: border-color 160ms ease, color 160ms ease;
-  }
-  .life-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-  /* Thin bars rather than round dots: they read as a strip of film, and they
-     double as a progress indicator across the set. */
-  .life-dots { display: flex; gap: 6px; margin-top: 8px; }
-  /* The bar reads as 2px but the control is 14px tall: content-box sizing plus
-     vertical padding, with the background clipped to the content box so only
-     the bar paints. That gives the focus ring something to draw around and
-     makes the target hittable, without changing how it looks. */
-  .life-dot {
-    box-sizing: content-box;
-    flex: 1; height: 2px; border: 0; padding: 6px 0; cursor: pointer;
-    background-color: var(--ink-20); background-clip: content-box;
-    transition: background-color 240ms ease;
-  }
-  .life-dot.is-active { background-color: var(--accent); }
-  .life-dot:hover { background-color: var(--accent-deep); }
-
-  /* ── CONTACT CARD ───────────────────────────────────────── */
-  .about-contact {
-    margin-top: 20px; padding: 20px;
-    background: var(--surface); border: 1px solid var(--rule);
-    border-radius: var(--radius-hair);
-  }
-  .about-contact-label {
-    display: block;
-    font-family: var(--font-mono), ui-monospace, monospace;
-    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--ink-60);
-  }
-  .about-contact-email {
-    display: block;
-    font-family: var(--font-serif), Georgia, serif;
-    font-size: 17px; margin-top: 12px; color: var(--ink); word-break: break-word;
-  }
-  .about-contact-link {
-    display: inline-block; margin-top: 14px;
+  .about-actions { display: flex; gap: 10px; }
+  .about-btn {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    min-height: 44px; border-radius: var(--radius);
     font-family: var(--font-sans), system-ui, sans-serif;
-    font-size: 14px; font-weight: 500;
+    font-size: 14.5px; font-weight: 500; text-decoration: none;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+  .about-btn-primary { background: var(--accent); color: var(--surface); }
+  .about-btn-primary:hover { background: var(--accent-deep); color: var(--surface); }
+  .about-btn-ghost { border: 1px solid var(--rule-strong); color: var(--ink); }
+  .about-btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── MAIN COLUMN ────────────────────────────────────────── */
+  .about-main { min-width: 0; max-width: 700px; }
+
+  .about-bio-text { display: flex; flex-direction: column; gap: 22px; }
+  .about-bio-text p {
+    font-family: var(--font-serif), Georgia, serif;
+    font-size: 19.5px; line-height: 1.78; color: var(--ink);
+    margin: 0; max-width: 68ch; text-wrap: pretty;
   }
 
-  @media (max-width: 940px) {
-    .about-page { grid-template-columns: 1fr; gap: 48px; padding-top: 56px; }
-    .about-side { position: static; max-width: 420px; }
+  .about-interests { margin-top: 64px; }
+  .about-interests-head,
+  .offdesk-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: baseline; gap: 8px 16px;
   }
-  @media (max-width: 560px) {
-    .about-now-grid { grid-template-columns: 1fr; }
+  .about-h2 {
+    font-family: var(--font-serif), Georgia, serif;
+    font-size: 21px; font-weight: 600; letter-spacing: -0.02em; margin: 0;
+  }
+  .about-interests-sub,
+  .offdesk-sub {
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-size: 14.5px; color: var(--ink-72);
+  }
+  .about-pills {
+    list-style: none; margin: 16px 0 0; padding: 0;
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .about-pill {
+    padding: 7px 14px; border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans), system-ui, sans-serif; font-size: 14px;
+  }
+
+  /* ── OFF THE DESK (side projects) ───────────────────────── */
+  .offdesk { margin-top: 80px; scroll-margin-top: calc(var(--nav-h) + 24px); }
+  .offdesk-head { margin-bottom: 8px; }
+  .offdesk-title {
+    font-family: var(--font-serif), Georgia, serif;
+    font-size: 32px; font-weight: 600; letter-spacing: -0.024em; margin: 0;
+  }
+  .offdesk-row {
+    display: grid; grid-template-columns: 260px minmax(0, 1fr);
+    gap: 32px; align-items: start;
+    padding: 32px 0; border-top: 1px solid var(--rule);
+  }
+  .offdesk-row:last-child { border-bottom: 1px solid var(--rule); }
+  .offdesk-shot {
+    aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden;
+    background: var(--tint);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .offdesk-shot img {
+    width: 100%; height: 100%; object-fit: cover; object-position: top;
+    display: block;
+  }
+  .offdesk-shot.is-contain img {
+    width: auto; height: auto; max-width: 70%; max-height: 88%; object-fit: contain;
+  }
+  .offdesk-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+  .offdesk-name {
+    font-family: var(--font-serif), Georgia, serif;
+    font-size: 23px; font-weight: 600; letter-spacing: -0.02em; margin: 0;
+  }
+  .offdesk-name a { color: inherit; text-decoration: none; }
+  .offdesk-name a:hover { color: var(--accent); }
+  .offdesk-status {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .offdesk-desc {
+    font-family: var(--font-serif), Georgia, serif;
+    font-size: 17.5px; line-height: 1.65; color: var(--ink-72);
+    margin: 10px 0 0; text-wrap: pretty;
+  }
+
+  /* ── NARROW ─────────────────────────────────────────────── */
+  @media (max-width: 940px) {
+    .about-page { padding-top: 56px; }
+    .about-heading { margin-bottom: 40px; min-height: 2.94em; }
+    .about-split { grid-template-columns: 1fr; gap: 48px; }
+    .about-side { max-width: 420px; }
+  }
+  @media (max-width: 640px) {
+    .offdesk-row { grid-template-columns: 1fr; gap: 18px; }
     .about-bio-text p { font-size: 18px; }
   }
 }

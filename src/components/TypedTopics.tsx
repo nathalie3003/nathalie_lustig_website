@@ -11,7 +11,21 @@ const GAP_MS = 350;
 // The first topic is already written on the server render, so the line is
 // never blank, and screen readers get one static sentence instead of a
 // stream of letters. Reduced motion swaps whole words with no typing.
-export function TypedTopics({ lead, words }: { lead: string; words: string[] }) {
+// `as`, `className` and `srText` let the About page use it as its h1: the
+// heading tag, its own styles, and a hand-written sentence for screen readers.
+export function TypedTopics({
+  lead,
+  words,
+  as: Tag = "p",
+  className,
+  srText,
+}: {
+  lead: string;
+  words: string[];
+  as?: "p" | "h1";
+  className?: string;
+  srText?: string;
+}) {
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState(words[0] ?? "");
   const [phase, setPhase] = useState<"hold" | "delete" | "type">("hold");
@@ -51,18 +65,19 @@ export function TypedTopics({ lead, words }: { lead: string; words: string[] }) 
   }, [index, phase, shown, words]);
 
   const sentence =
-    words.length > 1
+    srText ??
+    (words.length > 1
       ? `${lead} ${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}.`
-      : `${lead} ${words[0] ?? ""}.`;
+      : `${lead} ${words[0] ?? ""}.`);
 
   return (
-    <p className="typed">
+    <Tag className={className ? `typed ${className}` : "typed"}>
       <span className="sr-only">{sentence}</span>
       <span aria-hidden="true">
         <span className="typed-lead">{lead} </span>
         <span className="typed-word">{shown}</span>
         <span className={`typed-caret${phase === "hold" ? " is-idle" : ""}`} />
       </span>
-    </p>
+    </Tag>
   );
 }
