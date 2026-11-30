@@ -1,7 +1,5 @@
 // Photos for the About page. One frame in the side column fades through these
-// in order; the caption shows on hover. Captions are Nathalie's own, apart from
-// the three added in November 2026 (mountains, Fansipan, cafe), which are
-// placeholders until she rewrites them.
+// in order; the caption shows on hover. Captions are Nathalie's own.
 
 export type LifeShot = {
   src: string;
@@ -20,7 +18,7 @@ export const lifeShots: LifeShot[] = [
   {
     src: "/life-mountains.jpg",
     alt: "Sitting on a wooden railing above green mountains, wearing knee pads, beside pink bougainvillea",
-    caption: "Knee pads on, somewhere in the mountains of northern Vietnam.",
+    caption: "Touring the Ha Giang Loop in style.",
   },
   {
     src: "/life-friends.jpg",
@@ -36,8 +34,8 @@ export const lifeShots: LifeShot[] = [
   },
   {
     src: "/life-cafe.jpg",
-    alt: "An open-air cafe looking out over a turquoise bay",
-    caption: "Breakfast with a view over the bay.",
+    alt: "An open-air cafe looking out over a turquoise bay in Koh Phangan",
+    caption: "Picturesque breakfast in Koh Phangan.",
   },
   {
     src: "/life-angkor.jpg",
