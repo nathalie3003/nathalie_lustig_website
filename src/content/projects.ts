@@ -35,10 +35,10 @@ export const projects: Project[] = [
     href: "https://littlemisslondonjewellery.com/",
     live: false,
     status: "Work in progress",
-    statusNote: "Rebuilding",
+    statusNote: "New site in progress",
     faviconLabel: "LML",
     description:
-      "The jewellery label I founded as a teenager, currently rebuilding. New site dropping later this year.",
+      "The jewellery label I founded as a teenager. I'm rebuilding its website as a way to sharpen my AI skills.",
     image: "/projects/lml-site.png",
     imageFit: "cover",
   },
