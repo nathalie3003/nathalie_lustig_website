@@ -11,6 +11,8 @@ export type Project = {
   description: string;
   image: string;
   imageFit?: "cover" | "contain";
+  // Muted demo clip (4:3) that plays over the screenshot on hover.
+  video?: string;
 };
 
 export const projects: Project[] = [
@@ -27,6 +29,7 @@ export const projects: Project[] = [
       "A small diary that lives in the Mac menu bar or Windows tray. Jot something down, keep a to-do list, track projects, and everything stays on your own computer.",
     image: "/projects/desktop-diary.png",
     imageFit: "contain",
+    video: "/projects/desktop-diary-demo.mp4",
   },
   {
     slotId: "proj-lml",
