@@ -1,6 +1,7 @@
 import { projects as fallbackProjects } from "@/content/projects";
 import { getProjects } from "@/lib/queries";
 import { urlFor } from "@/lib/sanity.client";
+import { HoverVideo } from "@/components/HoverVideo";
 
 type OffDeskProject = {
   key: string;
@@ -11,6 +12,7 @@ type OffDeskProject = {
   description: string;
   imageSrc?: string;
   imageFit?: "cover" | "contain";
+  videoSrc?: string;
 };
 
 // "Off the desk": the side projects, one row each with a screenshot. Lives on
@@ -28,6 +30,8 @@ export async function ProjectsSection() {
           statusNote: p.statusNote,
           description: p.description,
           imageSrc: p.image ? urlFor(p.image).width(1040).height(780).url() : undefined,
+          // Demo clips live in /public, keyed by the Sanity slot id.
+          videoSrc: fallbackProjects.find((f) => f.slotId === p.slotId)?.video,
         }))
       : fallbackProjects.map((p) => ({
           key: p.slotId,
@@ -38,6 +42,7 @@ export async function ProjectsSection() {
           description: p.description,
           imageSrc: p.image || undefined,
           imageFit: p.imageFit,
+          videoSrc: p.video,
         }));
 
   if (items.length === 0) return null;
@@ -55,6 +60,7 @@ export async function ProjectsSection() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={p.imageSrc} alt="" loading="lazy" decoding="async" />
             ) : null}
+            {p.videoSrc ? <HoverVideo src={p.videoSrc} /> : null}
           </div>
           <div>
             <div className="offdesk-meta">
