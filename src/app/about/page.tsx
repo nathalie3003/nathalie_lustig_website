@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { about } from "@/content/about";
-import { aboutNow, rightNowMeta } from "@/content/rightNow";
 import { getSiteSettings } from "@/lib/queries";
 import { LifeCarousel } from "@/components/LifeCarousel";
 import { ProjectsSection } from "@/components/ProjectsSection";
@@ -22,79 +21,72 @@ export default async function AboutPage() {
   const linkedIn = about.contact.find((c) => c.label === "LinkedIn");
 
   return (
-    <>
     <div className="about-page">
-      <div className="about-bio">
-        <span className="about-eyebrow">{about.headline}</span>
-        <h1 className="about-heading">A bit more about me</h1>
-        <div className="about-bio-text">
-          {paragraphs.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-        </div>
+      <span className="about-eyebrow">{about.headline}</span>
+      <h1 className="about-heading">
+        I write about bond markets, and build a few things on the side.
+      </h1>
 
-        <section className="about-now" aria-label={rightNowMeta.eyebrow}>
-          <span className="about-now-label">{rightNowMeta.eyebrow}</span>
-          <div className="about-now-grid">
-            {aboutNow.map((row) => {
-              const inner = (
-                <>
-                  <span className="about-now-card-label">{row.label}</span>
-                  <span className="about-now-card-value">{row.value}</span>
-                  {row.note ? (
-                    <span className="about-now-hint">{row.note}</span>
-                  ) : null}
-                </>
-              );
-              // Rows with an href become the whole card, so the target is a
-              // comfortable click rather than a few words of text.
-              return row.href ? (
-                <a
-                  key={row.label}
-                  className="about-now-card"
-                  href={row.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {inner}
-                </a>
-              ) : (
-                <div key={row.label} className="about-now-card">
-                  {inner}
-                </div>
-              );
-            })}
+      <div className="about-split">
+        {/* Half CV, half everything else: the side column is the professional
+            glance, the main column is the person. */}
+        <aside className="about-side">
+          <LifeCarousel />
+
+          <dl className="about-facts">
+            {about.credentials.map((c) => (
+              <div key={c.label} className="about-fact">
+                <dt>{c.label}</dt>
+                <dd>
+                  {c.value.map((line, i) => (
+                    <span key={i}>{line}</span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="about-actions">
+            {email ? (
+              <a className="about-btn about-btn-primary" href={email.href}>
+                Email me
+              </a>
+            ) : null}
+            {linkedIn ? (
+              <a
+                className="about-btn about-btn-ghost"
+                href={linkedIn.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LinkedIn
+              </a>
+            ) : null}
           </div>
-        </section>
-      </div>
+        </aside>
 
-      <aside className="about-side">
-        <LifeCarousel />
+        <div className="about-main">
+          <div className="about-bio-text">
+            {paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
 
-        <div className="about-contact">
-          <span className="about-contact-label">Get in touch</span>
-          {email ? (
-            <a className="about-contact-email" href={email.href}>
-              {email.value}
-            </a>
-          ) : null}
-          {linkedIn ? (
-            <a
-              className="about-contact-link"
-              href={linkedIn.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {linkedIn.value} →
-            </a>
-          ) : null}
+          <section className="about-interests" aria-labelledby="interests-title">
+            <div className="about-interests-head">
+              <h2 id="interests-title" className="about-h2">Interests</h2>
+              <span className="about-interests-sub">Something to talk about</span>
+            </div>
+            <ul className="about-pills">
+              {about.interests.map((t) => (
+                <li key={t} className="about-pill">{t}</li>
+              ))}
+            </ul>
+          </section>
+
+          <ProjectsSection />
         </div>
-      </aside>
+      </div>
     </div>
-
-    {/* Side projects live here rather than on the homepage, which is kept
-        for the notes. */}
-    <ProjectsSection />
-    </>
   );
 }

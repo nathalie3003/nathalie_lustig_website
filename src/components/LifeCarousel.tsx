@@ -1,122 +1,57 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { lifeShots } from "@/content/life";
 
-const ADVANCE_MS = 4500;
+// How long each photo holds before the next fades in. The fade itself is
+// 900ms (see .life-img in about.css), so this leaves about 2.5s fully shown.
+const HOLD_MS = 3500;
 
+// One frame that fades through the life photos on its own. No controls: the
+// caption appears on hover (always shown on touch screens), and hovering holds
+// the current photo so the caption you are reading doesn't change under you.
 export function LifeCarousel() {
   const [index, setIndex] = useState(0);
-  const timer = useRef<number | null>(null);
-  const [autoplay, setAutoplay] = useState(false);
-
-  // Autoplay is off during SSR and for anyone who asked for reduced motion.
-  // Deciding this after mount also keeps the server and client markup identical.
-  useEffect(() => {
-    setAutoplay(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
-
-  const clear = useCallback(() => {
-    if (timer.current !== null) {
-      window.clearInterval(timer.current);
-      timer.current = null;
-    }
-  }, []);
+  const paused = useRef(false);
 
   useEffect(() => {
-    if (!autoplay) return;
-    timer.current = window.setInterval(
-      () => setIndex((i) => (i + 1) % lifeShots.length),
-      ADVANCE_MS,
-    );
-    return clear;
-  }, [autoplay, clear]);
-
-  // Any manual move restarts the clock, so the photo you just chose gets a
-  // full turn rather than being replaced a moment later.
-  const goTo = useCallback(
-    (next: number) => {
-      clear();
-      setIndex(((next % lifeShots.length) + lifeShots.length) % lifeShots.length);
-      if (autoplay) {
-        timer.current = window.setInterval(
-          () => setIndex((i) => (i + 1) % lifeShots.length),
-          ADVANCE_MS,
-        );
-      }
-    },
-    [autoplay, clear],
-  );
+    // Reduced motion: stay on the first photo rather than cycling.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => {
+      if (!paused.current) setIndex((i) => (i + 1) % lifeShots.length);
+    }, HOLD_MS);
+    return () => window.clearInterval(id);
+  }, []);
 
   const current = lifeShots[index];
-  const counter = `${String(index + 1).padStart(2, "0")} / ${String(lifeShots.length).padStart(2, "0")}`;
 
   return (
-    <div className="life">
-      <div
-        className="life-frame"
-        onMouseEnter={clear}
-        onMouseLeave={() => autoplay && goTo(index)}
-      >
+    <figure
+      className="life"
+      onMouseEnter={() => (paused.current = true)}
+      onMouseLeave={() => (paused.current = false)}
+    >
+      <div className="life-frame">
         {lifeShots.map((shot, i) => (
           <Image
             key={shot.src}
             src={shot.src}
-            alt={i === index ? shot.caption : ""}
+            alt={i === index ? shot.alt : ""}
+            aria-hidden={i === index ? undefined : true}
             fill
-            sizes="(max-width: 940px) 100vw, 340px"
+            sizes="(max-width: 940px) 420px, 340px"
             priority={i === 0}
-            // Every shot shares one frame and the set auto-advances within
-            // seconds, so lazy loading would risk a blank frame while the next
-            // one decodes. They are all in view and all requested anyway, so
-            // eager costs nothing and makes the crossfade deterministic.
+            // The set auto-advances within seconds, so lazy loading would risk
+            // a blank frame while the next one decodes. They all share one
+            // frame and are all requested anyway.
             loading={i === 0 ? undefined : "eager"}
-            className="life-img"
-            style={{ opacity: i === index ? 1 : 0 }}
+            className={`life-img${i === index ? " is-on" : ""}`}
+            style={shot.position ? { objectPosition: shot.position } : undefined}
           />
         ))}
       </div>
-
-      <div className="life-bar">
-        <div className="life-text">
-          <span className="life-count">{counter}</span>
-          <p className="life-caption" aria-live="polite">
-            {current.caption}
-          </p>
-        </div>
-        <div className="life-nav">
-          <button
-            type="button"
-            className="life-btn"
-            aria-label="Previous photo"
-            onClick={() => goTo(index - 1)}
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            className="life-btn"
-            aria-label="Next photo"
-            onClick={() => goTo(index + 1)}
-          >
-            →
-          </button>
-        </div>
-      </div>
-
-      <div className="life-dots">
-        {lifeShots.map((shot, i) => (
-          <button
-            type="button"
-            key={shot.src}
-            className={`life-dot${i === index ? " is-active" : ""}`}
-            aria-label={`Photo ${i + 1} of ${lifeShots.length}`}
-            aria-current={i === index}
-            onClick={() => goTo(i)}
-          />
-        ))}
-      </div>
-    </div>
+      <figcaption className="life-caption">{current.caption}</figcaption>
+    </figure>
   );
 }
