@@ -38,7 +38,7 @@ export const projects: Project[] = [
     statusNote: "Rebuilding",
     faviconLabel: "LML",
     description:
-      "The jewellery label I founded as a teenager — currently rebuilding. New site dropping later this year.",
+      "The jewellery label I founded as a teenager, currently rebuilding. New site dropping later this year.",
     image: "/projects/lml-site.png",
     imageFit: "cover",
   },
