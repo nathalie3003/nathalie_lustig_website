@@ -29,7 +29,9 @@
   }
   /* The homepage greys the lead; here it is the headline, so keep it ink and
      let only the typed ending take the accent. */
-  .about-heading .typed-lead { color: var(--ink); }
+  /* Lead on line one, ending always on line two, so "and" closes the first
+     line and the typing happens on the line below it. */
+  .about-heading .typed-lead { color: var(--ink); display: block; }
   .about-heading .typed-word { font-weight: 600; }
   .about-heading .typed-caret { width: 3px; height: 0.82em; vertical-align: -0.06em; margin-left: 4px; }
 

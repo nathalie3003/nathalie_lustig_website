@@ -20,7 +20,7 @@ export const about = {
     "review every book I finish.",
     "ski whenever I can.",
     "drink far too much coffee.",
-    "wonder where tech and capital markets meet.",
+    "wonder where tech meets markets.",
     "listen to Chopin while I write.",
   ],
   // About page side column: a short CV glance beside the photo.
