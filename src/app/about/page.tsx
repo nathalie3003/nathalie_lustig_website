@@ -3,6 +3,7 @@ import { about } from "@/content/about";
 import { getSiteSettings } from "@/lib/queries";
 import { LifeCarousel } from "@/components/LifeCarousel";
 import { ProjectsSection } from "@/components/ProjectsSection";
+import { TypedTopics } from "@/components/TypedTopics";
 
 export const metadata: Metadata = {
   title: "About — The Basis Point",
@@ -23,9 +24,13 @@ export default async function AboutPage() {
   return (
     <div className="about-page">
       <span className="about-eyebrow">{about.headline}</span>
-      <h1 className="about-heading">
-        I write about bond markets, and build a few things on the side.
-      </h1>
+      <TypedTopics
+        as="h1"
+        className="about-heading"
+        lead={about.headlineLead}
+        words={about.headlineEndings}
+        srText={`${about.headlineLead} ${about.headlineEndings[0]}`}
+      />
 
       <div className="about-split">
         {/* Half CV, half everything else: the side column is the professional

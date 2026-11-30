@@ -11,6 +11,18 @@ export const about = {
     "What I keep coming back to are bonds. The way rates, inflation expectations, and central bank credibility interact with macro fundamentals always has its own story to tell, and bond markets tend to be one of the more honest real-time reads on the economic outlook.",
     "Outside of that, I like making things. A jewellery label I started as a teenager, a little diary app, a running log of the books I read. Most of my best ideas have come from conversations well outside finance.",
   ],
+  // About page headline: the lead stays, the endings type and backspace in
+  // turn. The first is on the server render, so the line is never blank.
+  headlineLead: "I write about bond markets, and",
+  headlineEndings: [
+    "build a few things on the side.",
+    "build tools with AI.",
+    "review every book I finish.",
+    "ski whenever I can.",
+    "drink far too much coffee.",
+    "wonder where tech and capital markets meet.",
+    "listen to Chopin while I write.",
+  ],
   // About page side column: a short CV glance beside the photo.
   credentials: [
     { label: "Based in", value: ["London"] },
