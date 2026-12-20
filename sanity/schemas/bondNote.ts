@@ -61,6 +61,21 @@ export const bondNote = defineType({
         layout: "radio",
       },
     }),
+    defineField({
+      name: "secondaryCategory",
+      title: "Also file under",
+      type: "string",
+      description: "Optional second category, shown next to the main one in the article header.",
+      options: {
+        list: [
+          { title: "Rates & Macro", value: "rates-macro" },
+          { title: "Credit", value: "credit" },
+          { title: "New Issues", value: "new-issues" },
+          { title: "Private Credit", value: "private-credit" },
+          { title: "Trade Ideas", value: "trade-ideas" },
+        ],
+      },
+    }),
     defineField({ name: "coverImage", type: "image", options: { hotspot: true } }),
     defineField({
       name: "body",

@@ -41,3 +41,14 @@ export function categoryFromSlug(raw?: string): Category | null {
 export function noteCat(category?: string): { cat: string } {
   return { cat: categoryFromSlug(category)?.label ?? "Note" };
 }
+
+// Header label for a note filed under one or two categories, e.g.
+// "Rates & Macro · Credit". Ordered by CATEGORIES so it reads the same everywhere.
+export function noteCatsLabel(primary?: string, secondary?: string): string {
+  const cats = [categoryFromSlug(primary), categoryFromSlug(secondary)].filter(
+    (c, i, all): c is Category => !!c && all.findIndex((x) => x?.slug === c.slug) === i,
+  );
+  if (!cats.length) return "Note";
+  cats.sort((a, b) => CATEGORIES.indexOf(a) - CATEGORIES.indexOf(b));
+  return cats.map((c) => c.label).join(" · ");
+}

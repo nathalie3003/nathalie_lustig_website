@@ -15,7 +15,7 @@ import { PortableText } from "@/components/PortableText";
 import { SourceText } from "@/components/SourceText";
 import { applyGlossary } from "@/lib/glossary";
 import { about } from "@/content/about";
-import { noteCat } from "@/lib/noteCat";
+import { noteCat, noteCatsLabel } from "@/lib/noteCat";
 import { readTime } from "@/lib/readTime";
 import { TradeIdeaArticle } from "@/components/TradeIdeaArticle";
 import { ArticleShell } from "@/components/ArticleShell";
@@ -134,7 +134,7 @@ export default async function NotePage({
   const note = await getNoteBySlug(slug);
   if (!note) notFound();
 
-  const { cat } = noteCat(note.category);
+  const cat = noteCatsLabel(note.category, note.secondaryCategory);
   const minutes = readTime(note.body);
   const headings = extractHeadings(note.body);
   const [{ prev, next }, replies, glossary] = await Promise.all([
