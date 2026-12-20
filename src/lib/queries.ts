@@ -8,6 +8,7 @@ export type BondNoteCard = {
   publishedAt: string;
   excerpt?: string;
   category?: string;
+  secondaryCategory?: string;
   coverImage?: { asset: { _ref: string } };
   readChars?: number;
 };
@@ -41,6 +42,7 @@ const CARD_FIELDS = `
   publishedAt,
   excerpt,
   category,
+  secondaryCategory,
   coverImage,
   "readChars": length(pt::text(body))
 `;
